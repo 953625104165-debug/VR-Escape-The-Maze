@@ -1,0 +1,410 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Neon Labyrinth | Escape The Maze</title>
+
+    <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="script.js" defer></script>
+<script src="audio.js" defer></script>
+<script src="controls.js" defer></script>
+</head>
+
+<body>
+
+    <!-- 3D ENVIRONMENT -->
+
+    <a-scene
+        id="gameScene"
+        background="color: #070b19"
+        fog="type: exponential; color: #070b19; density: 0.018"
+        renderer="antialias: true"
+        vr-mode-ui="enabled: true">
+
+        <a-light
+            type="ambient"
+            color="#b5d2ff"
+            intensity="1">
+        </a-light>
+
+        <a-light
+            type="directional"
+            color="#67e8f9"
+            intensity="0.8"
+            position="5 15 10">
+        </a-light>
+
+        <a-plane
+            position="15 0 15"
+            rotation="-90 0 0"
+            width="33"
+            height="33"
+            color="#0b1220">
+        </a-plane>
+
+        <a-entity id="maze"></a-entity>
+
+        <a-entity id="keys"></a-entity>
+
+        <a-entity id="exit"></a-entity>
+
+        <a-entity id="player" position="15 0 27">
+
+            <a-camera
+                id="camera"
+                position="0 1.6 0"
+                look-controls="enabled: false"
+                wasd-controls="enabled: false">
+            </a-camera>
+
+        </a-entity>
+
+    </a-scene>
+
+
+    <!-- MAIN MENU -->
+
+    <div id="menu" class="overlay">
+
+        <div class="main-container">
+
+            <header>
+
+                <div class="brand">
+                    <div class="logo">N</div>
+                    NEON LABYRINTH
+                </div>
+
+                <span class="version">VERSION 3.0</span>
+
+            </header>
+
+
+            <div class="main-grid">
+
+                <div class="menu-content">
+
+                    <div class="eyebrow">
+                        01 / THE ESCAPE PROTOCOL
+                    </div>
+
+                    <h1>
+                        ESCAPE<br>
+                        THE <span>MAZE.</span>
+                    </h1>
+
+                    <p class="description">
+                        Enter the labyrinth. Discover three
+                        hidden golden keys and unlock the
+                        portal before your time runs out.
+                    </p>
+
+                    <h3>SELECT YOUR CHALLENGE</h3>
+
+
+                    <div class="difficulty">
+
+                        <label>
+
+                            <input type="radio"
+                                   name="difficulty"
+                                   value="easy">
+
+                            <div class="mode-card">
+
+                                <div class="number">01</div>
+
+                                <div>
+                                    <b>EXPLORER</b>
+                                    <small>Easy · Key hints enabled</small>
+                                </div>
+
+                                <strong>4 MIN</strong>
+
+                            </div>
+
+                        </label>
+
+
+                        <label>
+
+                            <input type="radio"
+                                   name="difficulty"
+                                   value="medium"
+                                   checked>
+
+                            <div class="mode-card">
+
+                                <div class="number">02</div>
+
+                                <div>
+                                    <b>ADVENTURER</b>
+                                    <small>Medium · No key hints</small>
+                                </div>
+
+                                <strong>3 MIN</strong>
+
+                            </div>
+
+                        </label>
+
+
+                        <label>
+
+                            <input type="radio"
+                                   name="difficulty"
+                                   value="hard">
+
+                            <div class="mode-card">
+
+                                <div class="number">03</div>
+
+                                <div>
+                                    <b>EXPERT</b>
+                                    <small>Hard · Time challenge</small>
+                                </div>
+
+                                <strong>2 MIN</strong>
+
+                            </div>
+
+                        </label>
+
+                    </div>
+
+
+                    <button id="startButton"
+                            class="primary"
+                            disabled>
+                        INITIALIZING...
+                    </button>
+
+                    <p id="loadingStatus">
+                        Loading 3D environment...
+                    </p>
+
+                    <p id="bestScore">
+                        PERSONAL BEST — 0
+                    </p>
+
+                </div>
+
+
+                <!-- DECORATIVE GAME ARTWORK -->
+
+                <div class="visual">
+
+                    <div class="visual-grid"></div>
+
+                    <div class="visual-label">
+                        SECTOR 01 / LABYRINTH
+                    </div>
+
+                    <div class="portal-art">
+
+                        <div class="ring ring-one"></div>
+
+                        <div class="ring ring-two"></div>
+
+                        <div class="ring ring-three"></div>
+
+                        <div class="portal-core"></div>
+
+                    </div>
+
+                    <div class="visual-bottom">
+
+                        <span>MISSION OBJECTIVE</span>
+
+                        <h2>FIND. UNLOCK. ESCAPE.</h2>
+
+                        <div class="visual-stats">
+
+                            <div>
+                                <strong>03</strong>
+                                <small>KEYS</small>
+                            </div>
+
+                            <div>
+                                <strong>01</strong>
+                                <small>EXIT</small>
+                            </div>
+
+                            <div>
+                                <strong>∞</strong>
+                                <small>ATTEMPTS</small>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <footer>
+                WASD / ARROWS — MOVE
+                <span>•</span>
+                MOUSE — LOOK
+                <span>•</span>
+                P / ESC — PAUSE
+            </footer>
+
+        </div>
+
+    </div>
+
+
+    <!-- GAME DASHBOARD -->
+
+    <div id="hud" class="panel hidden">
+
+        <div class="eyebrow">LIVE MISSION</div>
+
+        <h2>NEON LABYRINTH</h2>
+
+        <div id="modeLabel">MEDIUM</div>
+
+        <div class="stats">
+
+            <div>
+                <small>KEYS</small>
+                <strong id="keyCount">0 / 3</strong>
+            </div>
+
+            <div>
+                <small>TIME LEFT</small>
+                <strong id="timer">03:00</strong>
+            </div>
+
+        </div>
+
+        <div class="progress">
+            <div id="keyProgress"></div>
+        </div>
+
+        <p id="objective">
+            Find the three hidden golden keys.
+        </p>
+
+        <div class="actions">
+
+            <button id="pauseButton">PAUSE</button>
+
+            <button id="restartButton">RESTART</button>
+
+        </div>
+
+    </div>
+
+
+    <!-- MINI-MAP -->
+
+    <div id="mapPanel" class="panel hidden">
+
+        <div class="map-heading">
+            MINI-MAP
+            <span>● LIVE</span>
+        </div>
+
+        <canvas id="miniMap"
+                width="264"
+                height="264">
+        </canvas>
+
+        <p class="legend">
+            ▲ Player &nbsp; ● Key &nbsp; ■ Exit
+        </p>
+
+    </div>
+
+
+    <!-- CROSSHAIR -->
+
+    <div id="crosshair" class="hidden">+</div>
+
+
+    <!-- NOTIFICATION -->
+
+    <div id="toast" class="hidden"></div>
+
+
+    <!-- PAUSE SCREEN -->
+
+    <div id="pauseMenu" class="overlay hidden">
+
+        <div class="dialog">
+
+            <div class="eyebrow">MISSION SUSPENDED</div>
+
+            <h1>PAUSED</h1>
+
+            <p>Your mission timer is frozen.</p>
+
+            <button id="resumeButton" class="primary">
+                RESUME GAME
+            </button>
+
+            <button id="pauseRestartButton">
+                RESTART MISSION
+            </button>
+
+            <button id="homeButton">
+                MAIN MENU
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- RESULT SCREEN -->
+
+    <div id="resultMenu" class="overlay hidden">
+
+        <div class="dialog">
+
+            <div class="eyebrow">MISSION REPORT</div>
+
+            <h1 id="resultTitle">YOU ESCAPED!</h1>
+
+            <p id="resultMessage"></p>
+
+            <div class="stats">
+
+                <div>
+                    <small>SCORE</small>
+                    <strong id="resultScore">0</strong>
+                </div>
+
+                <div>
+                    <small>TIME USED</small>
+                    <strong id="resultTime">00:00</strong>
+                </div>
+
+            </div>
+
+            <button id="playAgainButton" class="primary">
+                PLAY AGAIN
+            </button>
+
+            <button id="resultHomeButton">
+                MAIN MENU
+            </button>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
